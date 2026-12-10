@@ -2,10 +2,11 @@ services:
   web:
     build: .
     ports:
-      - "8080:808-"
+      - "8080:80"
     volumes:
       - .:/var/www/html
       - ./config/vhost/appPanini.conf:/etc/apache2/sites-enabled/000-default.conf
+    command: sh -c "composer install --no-interaction && apache2-foreground"
     depends_on:
       - db
 

@@ -1,8 +1,3 @@
-<?php
-/** @var App\Controllers\Controller $this */
-/** @var string      $contenu  HTML de la vue affichée */
-/** @var string|null $username pseudo si connecté, sinon null */
-?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -14,7 +9,11 @@
 
     <nav>
         <?php if ($username !== null): ?>
-            Connecté : <?= $this->e($username) ?>
+            Connecté : <?= $this->e($username) ?> (<?= $this->e($role) ?>)
+            | <a href="/">Accueil</a>
+            <?php if ($role === 'admin'): ?>
+                | <a href="/admin">Administration</a>
+            <?php endif; ?>
             <form method="post" action="/logout" style="display:inline">
                 <button type="submit">Déconnexion</button>
             </form>

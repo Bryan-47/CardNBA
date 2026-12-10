@@ -13,7 +13,6 @@ abstract class Controller
     {
     }
 
-    /** Affiche src/Views/<template>.php à l'intérieur de layout.php. */
     protected function render(Response $response, string $template, array $data = []): Response
     {
         $contenu = $this->capture($template, $data);
@@ -21,6 +20,7 @@ abstract class Controller
         $html = $this->capture('layout', [
             'contenu'  => $contenu,
             'username' => $this->auth->currentUsername(),
+            'role'     => $this->auth->currentRole(),
         ]);
 
         $response->getBody()->write($html);
@@ -33,7 +33,6 @@ abstract class Controller
         return $response->withStatus(302)->withHeader('Location', $url);
     }
 
-    /** Échappe une valeur pour l'afficher dans du HTML (utilisé dans les vues). */
     protected function e(mixed $value): string
     {
         return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');

@@ -16,7 +16,7 @@ final class AuthController extends Controller
             return $this->redirect($response, '/');
         }
 
-        return $this->render($response, 'login', ['erreur' => '']);
+        return $this->render($response, 'auth', ['mode' => 'login', 'erreur' => '']);
     }
 
     public function login(Request $request, Response $response): Response
@@ -28,7 +28,7 @@ final class AuthController extends Controller
         );
 
         if ($user === null) {
-            return $this->render($response, 'login', ['erreur' => 'Email ou mot de passe incorrect.']);
+            return $this->render($response, 'auth', ['mode' => 'login', 'erreur' => 'Email ou mot de passe incorrect.']);
         }
 
         $this->auth->login($user);
@@ -42,7 +42,7 @@ final class AuthController extends Controller
             return $this->redirect($response, '/');
         }
 
-        return $this->render($response, 'signup', ['erreur' => '']);
+        return $this->render($response, 'auth', ['mode' => 'signup', 'erreur' => '']);
     }
 
     public function signup(Request $request, Response $response): Response
@@ -56,11 +56,11 @@ final class AuthController extends Controller
                 (string) ($donnees['password'] ?? '')
             );
         } catch (InvalidArgumentException $e) {
-            return $this->render($response, 'signup', ['erreur' => $e->getMessage()]);
+            return $this->render($response, 'auth', ['mode' => 'signup', 'erreur' => $e->getMessage()]);
         }
 
         if ($user === null) {
-            return $this->render($response, 'signup', ['erreur' => 'Email ou pseudo déjà utilisé.']);
+            return $this->render($response, 'auth', ['mode' => 'signup', 'erreur' => 'Email ou pseudo déjà utilisé.']);
         }
 
         $this->auth->login($user);
