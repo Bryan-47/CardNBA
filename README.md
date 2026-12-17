@@ -28,13 +28,16 @@ Les comptes créés via `/signup` ont le rôle `utilisateur`.
 |---|---|---|
 | `/signup` | GET, POST | public |
 | `/login` | GET, POST | public |
-| `/` | GET | connecté (`AuthMiddleware`) |
-| `/logout` | POST | connecté (`AuthMiddleware`) |
+| `/` | GET | public (accueil) |
+| `/logout` | POST | public |
+| `/equipes` | GET | connecté (`AuthMiddleware`) |
+| `/equipes/{id}` | GET | connecté (`AuthMiddleware`) |
 | `/admin` | GET | admin (`AuthMiddleware` + `RoleMiddleware`) |
 
 ## Middleware
 
-`AuthMiddleware` répond à « est-ce que quelqu'un a le droit d'entrer ici ? » : sans session, redirection 302 vers `/login` ; sinon l'utilisateur est ajouté à la requête (`$request->getAttribute('user')`).
+`AuthMiddleware` est le gardien placé avant le contrôleur : si `$_SESSION['user_id']` est vide, redirection 302 vers `/login` et le contrôleur n'est pas exécuté ; sinon l'utilisateur est chargé (`User::findById`) et ajouté à la requête (`$request->getAttribute('user')`).
+Il est branché sur le groupe de routes protégées avec `->add(AuthMiddleware::class)`.
 `RoleMiddleware` fait le contrôle d'accès grossier par rôle (403 si le rôle n'est pas autorisé).
 Filtrer ce que chacun voit (toutes les équipes ou seulement la sienne) se fera dans les contrôleurs et modèles.
 
@@ -47,11 +50,14 @@ src/Middleware/AuthMiddleware       redirige vers /login si non connecté
 src/Middleware/RoleMiddleware       autorise seulement certains rôles
 src/Controllers/Controller          classe de base (render, redirect, e)
 src/Controllers/AuthController      login, signup, logout
-src/Controllers/HomeController      accueil protégé
+src/Controllers/HomeController      accueil public
+src/Controllers/EquipesController   liste et détail des équipes (protégé)
 src/Controllers/AdminController     liste des utilisateurs (admin)
+src/Models/Database                 connexion PDO partagée
+src/Models/Equipe                   entité équipe + accès à la table equipes
 src/Models/User                     entité + accès à la table users (rôle, equipe_id)
 src/Services/AuthService            inscription, connexion, session
-src/Views/                          layout, auth, home, admin
+src/Views/                          layout, auth, home, admin, equipes/
 config/db/init.sql                  tables equipes et users + comptes de test
 ```
 

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use PDO;
 use PDOException;
 
 final class User
@@ -12,8 +11,6 @@ final class User
     public const ADMIN = 'admin';
     public const MODERATEUR = 'moderateur';
     public const UTILISATEUR = 'utilisateur';
-
-    private static ?PDO $pdo = null;
 
     public function __construct(
         private readonly int $id,
@@ -72,7 +69,7 @@ final class User
 
     public static function findByEmail(string $email): ?self
     {
-        $stmt = self::pdo()->prepare('SELECT * FROM users WHERE email = ?');
+        $stmt = Database::pdo()->prepare('SELECT * FROM users WHERE email = ?');
         $stmt->execute([$email]);
 
         return self::hydrate($stmt->fetch());
@@ -80,7 +77,7 @@ final class User
 
     public static function findById(int $id): ?self
     {
-        $stmt = self::pdo()->prepare('SELECT * FROM users WHERE id = ?');
+        $stmt = Database::pdo()->prepare('SELECT * FROM users WHERE id = ?');
         $stmt->execute([$id]);
 
         return self::hydrate($stmt->fetch());
@@ -88,7 +85,7 @@ final class User
 
     public static function findAll(): array
     {
-        $rows = self::pdo()->query('SELECT * FROM users ORDER BY id')->fetchAll();
+        $rows = Database::pdo()->query('SELECT * FROM users ORDER BY id')->fetchAll();
 
         return array_map(fn (array $row): self => self::hydrate($row), $rows);
     }
@@ -96,7 +93,7 @@ final class User
     public static function create(string $username, string $email, string $passwordHash): ?self
     {
         try {
-            $stmt = self::pdo()->prepare(
+            $stmt = Database::pdo()->prepare(
                 'INSERT INTO users (username, email, password_hash) VALUES (?, ?, ?)'
             );
             $stmt->execute([$username, $email, $passwordHash]);
@@ -107,7 +104,7 @@ final class User
             throw $e;
         }
 
-        return new self((int) self::pdo()->lastInsertId(), $username, $email, $passwordHash);
+        return new self((int) Database::pdo()->lastInsertId(), $username, $email, $passwordHash);
     }
 
     private static function hydrate(array|false $row): ?self
@@ -124,24 +121,5 @@ final class User
             $row['role'],
             $row['equipe_id'] !== null ? (int) $row['equipe_id'] : null,
         );
-    }
-
-    private static function pdo(): PDO
-    {
-        if (self::$pdo === null) {
-            $dsn = sprintf(
-                'mysql:host=%s;dbname=%s;charset=utf8mb4',
-                $_ENV['DB_HOST'] ?? 'db',
-                $_ENV['DB_NAME'] ?? ''
-            );
-
-            self::$pdo = new PDO($dsn, $_ENV['DB_USER'] ?? '', $_ENV['DB_PASS'] ?? '', [
-                PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                PDO::ATTR_EMULATE_PREPARES   => false,
-            ]);
-        }
-
-        return self::$pdo;
     }
 }

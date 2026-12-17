@@ -1,4 +1,4 @@
-    CREATE TABLE IF NOT EXISTS equipes (
+CREATE TABLE IF NOT EXISTS equipes (
     id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
     nom         VARCHAR(100) NOT NULL,
     abreviation CHAR(3)      NOT NULL,

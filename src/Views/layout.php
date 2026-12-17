@@ -10,7 +10,7 @@
     <nav>
         <?php if ($username !== null): ?>
             Connecté : <?= $this->e($username) ?> (<?= $this->e($role) ?>)
-            | <a href="/">Accueil</a>
+            | <a href="/">Accueil</a> | <a href="/equipes">Équipes</a>
             <?php if ($role === 'admin'): ?>
                 | <a href="/admin">Administration</a>
             <?php endif; ?>
